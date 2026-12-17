@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northbridge Homes · Repairs Assistant</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">NB</span>
+    <div>
+      <strong>Northbridge Homes</strong>
+      <small>Housing Repairs Assistant · demo</small>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#tenant" data-view="tenant">Tenant portal</a>
+    <a href="#dashboard" data-view="dashboard">Repairs dashboard</a>
+    <a href="#architecture" data-view="architecture">How it's built</a>
+  </nav>
+  <span class="engine" id="engineBadge" title="Which triage engine is active">…</span>
+</header>
+
+<main>
+  <!-- ============================================================ TENANT -->
+  <section class="view" id="view-tenant">
+    <div class="tenant-grid">
+      <div class="chat-card">
+        <div class="chat-head">
+          <span class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/></svg>
+          </span>
+          <div>
+            <strong>Repairs assistant</strong>
+            <small><span class="dot"></span> Online · replies instantly, 24/7</small>
+          </div>
+          <button class="ghost small" id="chatRestart" type="button">Start again</button>
+        </div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chips" id="chatChips"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="attach" title="Attach a photo or letter">
+            <input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden>
+            <svg viewBox="0 0 24 24"><path d="M16.5 6.5 8.4 14.6a2 2 0 0 0 2.8 2.8l8.1-8.1a4 4 0 0 0-5.7-5.7L5.5 11.7a6 6 0 0 0 8.5 8.5l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </label>
+          <div class="input-wrap">
+            <span class="file-pill" id="filePill" hidden></span>
+            <input type="text" id="chatInput" placeholder="Type your message…" aria-label="Message">
+          </div>
+          <button type="submit" class="primary" id="sendBtn">Send</button>
+        </form>
+      </div>
+
+      <aside class="tenant-side">
+        <div class="panel">
+          <h3>Demo scenarios</h3>
+          <p class="muted">Each one plays a full tenant conversation, then creates a real case.</p>
+          <div class="scenarios" id="scenarios"></div>
+        </div>
+        <div class="panel">
+          <h3>Track a repair</h3>
+          <form class="track-form" id="trackForm">
+            <input type="text" id="trackInput" placeholder="e.g. NB-2026-1069" aria-label="Reference number">
+            <button class="primary" type="submit">Track</button>
+          </form>
+          <div id="trackResult"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================================================ DASHBOARD -->
+  <section class="view" id="view-dashboard">
+    <div class="clockbar">
+      <div>
+        <span class="muted">Demo clock (UK time)</span>
+        <strong id="clockNow">…</strong>
+        <span class="offset" id="clockOffset"></span>
+      </div>
+      <div class="clock-actions">
+        <button class="ghost small" data-advance="6" type="button">+6 hours</button>
+        <button class="ghost small" data-advance="24" type="button">+1 day</button>
+        <button class="ghost small" id="clockReset" type="button">Reset clock</button>
+        <button class="ghost small danger" id="dataReset" type="button">Reset demo data</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="dash-grid">
+      <div class="panel cases-panel">
+        <div class="panel-head">
+          <h3>Cases</h3>
+          <div class="filters" id="filters">
+            <button data-filter="open" class="on">Open</button>
+            <button data-filter="emergency">Emergency</button>
+            <button data-filter="at_risk">SLA at risk</button>
+            <button data-filter="breached">Breached</button>
+            <button data-filter="queued">Queued</button>
+            <button data-filter="completed">Awaiting closure</button>
+            <button data-filter="all">All</button>
+          </div>
+          <input type="search" id="caseSearch" placeholder="Search ref, name, address…" aria-label="Search cases">
+        </div>
+        <div class="table-wrap">
+          <table class="cases">
+            <thead>
+              <tr><th>Ref</th><th>Reported</th><th>Problem</th><th>Priority</th><th>Assigned to</th><th>Status</th><th>SLA</th></tr>
+            </thead>
+            <tbody id="caseRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="side-col">
+        <div class="panel">
+          <h3>Escalations</h3>
+          <div id="escalations"></div>
+        </div>
+        <div class="panel">
+          <h3>Team capacity</h3>
+          <p class="muted small-text">Each operative holds a limited number of active jobs. Full teams send urgent work to the contractor and queue routine work.</p>
+          <div id="teams"></div>
+        </div>
+        <div class="panel">
+          <h3>Open cases by problem</h3>
+          <div id="byCategory"></div>
+        </div>
+        <div class="panel">
+          <h3>Live activity</h3>
+          <ol class="feed" id="feed"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ ARCHITECTURE -->
+  <section class="view" id="view-architecture">
+    <div class="panel arch-panel">
+      <h3>Architecture</h3>
+      <p class="muted">From a tenant's message to a routed, tracked case. Every step today is a small service that maps to a Netcall Liberty capability.</p>
+      <svg class="arch" viewBox="0 0 1110 430" role="img" aria-label="Architecture diagram">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 10 5 0 10z" class="arrowhead"/>
+          </marker>
+        </defs>
+
+        <!-- pipeline -->
+        <g class="node"><rect x="20" y="40" width="190" height="100" rx="12"/>
+          <text x="115" y="72" class="n-step">1</text><text x="115" y="96" class="n-title">Tenant</text>
+          <text x="115" y="118" class="n-sub">Web chat · photo · letter</text></g>
+        <g class="node"><rect x="240" y="40" width="190" height="100" rx="12"/>
+          <text x="335" y="72" class="n-step">2</text><text x="335" y="96" class="n-title">Virtual agent</text>
+          <text x="335" y="118" class="n-sub">Guided intake, safety advice</text></g>
+        <g class="node ai"><rect x="460" y="40" width="190" height="100" rx="12"/>
+          <text x="555" y="72" class="n-step">3</text><text x="555" y="96" class="n-title">AI triage + IDP</text>
+          <text x="555" y="118" class="n-sub">Category, priority, extraction</text></g>
+        <g class="node"><rect x="680" y="40" width="190" height="100" rx="12"/>
+          <text x="775" y="72" class="n-step">4</text><text x="775" y="96" class="n-title">Workflow engine</text>
+          <text x="775" y="118" class="n-sub">Capacity routing, SLA timers</text></g>
+        <g class="node"><rect x="900" y="40" width="190" height="100" rx="12"/>
+          <text x="995" y="72" class="n-step">5</text><text x="995" y="96" class="n-title">Case management</text>
+          <text x="995" y="118" class="n-sub">Case record, timeline, actions</text></g>
+
+        <line x1="210" y1="90" x2="238" y2="90" class="edge" marker-end="url(#arrow)"/>
+        <line x1="430" y1="90" x2="458" y2="90" class="edge" marker-end="url(#arrow)"/>
+        <line x1="650" y1="90" x2="678" y2="90" class="edge" marker-end="url(#arrow)"/>
+        <line x1="870" y1="90" x2="898" y2="90" class="edge" marker-end="url(#arrow)"/>
+
+        <!-- Liberty tags -->
+        <g class="tag"><rect x="35" y="156" width="160" height="28" rx="14"/><text x="115" y="175">Web · mobile · phone</text></g>
+        <g class="tag"><rect x="255" y="156" width="160" height="28" rx="14"/><text x="335" y="175">Liberty: Converse CX</text></g>
+        <g class="tag"><rect x="475" y="156" width="160" height="28" rx="14"/><text x="555" y="175">Liberty AI · IDP</text></g>
+        <g class="tag"><rect x="695" y="156" width="160" height="28" rx="14"/><text x="775" y="175">Liberty Create flows</text></g>
+        <g class="tag"><rect x="915" y="156" width="160" height="28" rx="14"/><text x="995" y="175">Liberty Create app</text></g>
+
+        <!-- lower tier -->
+        <g class="node dashed"><rect x="460" y="250" width="190" height="80" rx="12"/>
+          <text x="555" y="284" class="n-title">Rules fallback</text><text x="555" y="306" class="n-sub">Works offline if AI is down</text></g>
+        <g class="node"><rect x="680" y="250" width="190" height="80" rx="12"/>
+          <text x="775" y="284" class="n-title">SLA monitor</text><text x="775" y="306" class="n-sub">Alerts supervisor, then manager</text></g>
+        <g class="node"><rect x="900" y="250" width="190" height="80" rx="12"/>
+          <text x="995" y="284" class="n-title">Staff dashboard</text><text x="995" y="306" class="n-sub">KPIs, capacity, escalations</text></g>
+        <g class="node"><rect x="20" y="250" width="190" height="80" rx="12"/>
+          <text x="115" y="284" class="n-title">Tenant updates</text><text x="115" y="306" class="n-sub">SMS + self-service tracking</text></g>
+
+        <line x1="555" y1="140" x2="555" y2="248" class="edge dashed" marker-end="url(#arrow)"/>
+        <line x1="775" y1="140" x2="775" y2="248" class="edge" marker-end="url(#arrow)"/>
+        <line x1="995" y1="140" x2="995" y2="248" class="edge" marker-end="url(#arrow)"/>
+        <path d="M740 330 L740 368 L115 368 L115 334" class="edge" marker-end="url(#arrow)"/>
+
+        <text x="555" y="414" class="caption">Today: Python · FastAPI · SQLite · Claude API · vanilla JS. After Liberty training: rebuilt as Liberty Create app + Converse CX journey.</text>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <h3>How this becomes a Liberty build</h3>
+      <table class="map">
+        <thead><tr><th>Demo component</th><th>What it does in the demo</th><th>Liberty equivalent</th></tr></thead>
+        <tbody>
+          <tr><td>Virtual agent</td><td>Guided tenant intake on the web: problem, photo or letter, name, address, phone. Gives safety advice straight away.</td><td>Converse CX virtual agent / web chat journey</td></tr>
+          <tr><td>AI triage</td><td>Sets category and priority, spots hazards and vulnerable households, flags Awaab's Law damp and mould cases.</td><td>Liberty AI step in the intake flow</td></tr>
+          <tr><td>Document processing</td><td>Reads photos, PDFs and letters; fills in missing name, address and phone.</td><td>Intelligent document processing</td></tr>
+          <tr><td>Workflow engine</td><td>Capacity rule, overflow contractor, routine queue, SLA timers, escalations, tenant SMS.</td><td>Liberty Create workflow and automation</td></tr>
+          <tr><td>Case management and dashboard</td><td>Case record, timeline and actions; KPIs, team capacity and escalations.</td><td>Liberty Create low-code app and dashboards</td></tr>
+          <tr><td>Case API</td><td>REST endpoints (<a href="/docs" target="_blank" rel="noopener">open API docs</a>) for integration with a housing management system.</td><td>Liberty Create integrations</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- case drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" tabindex="-1">
+  <div id="drawerBody"></div>
+</aside>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
