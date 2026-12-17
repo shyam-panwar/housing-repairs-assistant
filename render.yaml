@@ -1,0 +1,19 @@
+# Render Blueprint: one free web service running the demo.
+# Deploy: https://render.com/deploy?repo=https://github.com/shyam-panwar/housing-repairs-assistant
+services:
+  - type: web
+    name: housing-repairs-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # Optional. Without it the app uses the offline rules engine.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Optional. When set, the site asks for this password (any username).
+      - key: DEMO_PASSWORD
+        sync: false
